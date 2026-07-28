@@ -11,15 +11,13 @@ loadTasks();
 addBtn.addEventListener("click", addTask);
 
 async function loadTasks() {
+  const response = await fetch(`${API}/tasks`);
+  const tasks = await response.json();
 
-    const response = await fetch(`${API}/tasks`);
-    const tasks = await response.json();
+  taskList.innerHTML = "";
 
-    taskList.innerHTML = "";
-
-    tasks.forEach((task) => {
-
-        taskList.innerHTML += `
+  tasks.forEach((task) => {
+    taskList.innerHTML += `
 
         <li>
 
@@ -35,91 +33,86 @@ async function loadTasks() {
 
                 </button>
 
+              
                 <button
-                    class="delete"
-                    onclick="deleteTask(${task.id})">
+    class="delete"
+    onclick="deleteTask(${task.id}, '${task.task}')">
 
-                    Delete
+    Delete
 
-                </button>
+</button>
 
             </div>
 
         </li>
 
         `;
-
-    });
-
+  });
 }
 
 function editTask(id, text) {
-
-    taskInput.value = text;
-    editId = id;
-    addBtn.innerText = "Update";
-
+  taskInput.value = text;
+  editId = id;
+  addBtn.innerText = "Update";
 }
 
 async function addTask() {
+  const text = taskInput.value.trim();
 
-    const text = taskInput.value.trim();
+  if (text === "") {
+    alert("Enter Task");
+    return;
+  }
 
-    if (text === "") {
-        alert("Enter Task");
-        return;
-    }
+  if (editId === null) {
+    await fetch(`${API}/tasks`, {
+      method: "POST",
 
-    if (editId === null) {
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-        await fetch(`${API}/tasks`, {
+      body: JSON.stringify({
+        task: text,
+        completed: false,
+      }),
+    });
+  } else {
+    await fetch(`${API}/tasks/${editId}`, {
+      method: "PUT",
 
-            method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
 
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                task: text,
-                completed: false
-            })
-
-        });
-
-    } else {
-
-        await fetch(`${API}/tasks/${editId}`, {
-
-            method: "PUT",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                task: text,
-                completed: false
-            })
-
-        });
-
-        editId = null;
-        addBtn.innerText = "Add";
-
-    }
-
-    taskInput.value = "";
-    loadTasks();
-
-}
-
-async function deleteTask(id) {
-
-    await fetch(`${API}/tasks/${id}`, {
-        method: "DELETE"
+      body: JSON.stringify({
+        task: text,
+        completed: false,
+      }),
     });
 
-    loadTasks();
+    editId = null;
+    addBtn.innerText = "Add";
+  }
 
+  taskInput.value = "";
+  loadTasks();
+}
+
+async function deleteTask(id, taskName) {
+  const confirmDelete = confirm(
+    `Are you sure you want to delete "${taskName}"?`,
+  );
+
+  if (!confirmDelete) {
+    return;
+  }
+
+  await fetch(`${API}/tasks/${id}`, {
+    method: "DELETE",
+  });
+
+  alert("Task deleted successfully!");
+
+  loadTasks();
 }
