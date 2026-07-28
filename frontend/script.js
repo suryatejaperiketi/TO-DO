@@ -17,7 +17,7 @@ async function loadTasks() {
 
     taskList.innerHTML = "";
 
-    tasks.forEach((task, index) => {
+    tasks.forEach((task) => {
 
         taskList.innerHTML += `
 
@@ -29,7 +29,7 @@ async function loadTasks() {
 
                 <button
                     class="edit"
-                    onclick="editTask(${index}, '${task.task}')">
+                    onclick="editTask(${task.id}, '${task.task}')">
 
                     Edit
 
@@ -37,7 +37,7 @@ async function loadTasks() {
 
                 <button
                     class="delete"
-                    onclick="deleteTask(${index})">
+                    onclick="deleteTask(${task.id})">
 
                     Delete
 
@@ -56,9 +56,7 @@ async function loadTasks() {
 function editTask(id, text) {
 
     taskInput.value = text;
-
     editId = id;
-
     addBtn.innerText = "Update";
 
 }
@@ -68,11 +66,8 @@ async function addTask() {
     const text = taskInput.value.trim();
 
     if (text === "") {
-
         alert("Enter Task");
-
         return;
-
     }
 
     if (editId === null) {
@@ -82,17 +77,12 @@ async function addTask() {
             method: "POST",
 
             headers: {
-
                 "Content-Type": "application/json"
-
             },
 
             body: JSON.stringify({
-
                 task: text,
-
                 completed: false
-
             })
 
         });
@@ -104,29 +94,22 @@ async function addTask() {
             method: "PUT",
 
             headers: {
-
                 "Content-Type": "application/json"
-
             },
 
             body: JSON.stringify({
-
                 task: text,
-
                 completed: false
-
             })
 
         });
 
         editId = null;
-
         addBtn.innerText = "Add";
 
     }
 
     taskInput.value = "";
-
     loadTasks();
 
 }
@@ -134,9 +117,7 @@ async function addTask() {
 async function deleteTask(id) {
 
     await fetch(`${API}/tasks/${id}`, {
-
         method: "DELETE"
-
     });
 
     loadTasks();
