@@ -1,4 +1,4 @@
-const API = "http://127.0.0.1:8000";
+const API = "https://to-do-66bz.onrender.com";
 
 const taskList = document.getElementById("taskList");
 const taskInput = document.getElementById("taskInput");
