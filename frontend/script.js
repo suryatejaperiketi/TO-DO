@@ -112,7 +112,6 @@ async function deleteTask(id, taskName) {
     method: "DELETE",
   });
 
-  alert("Task deleted successfully!");
 
   loadTasks();
 }
