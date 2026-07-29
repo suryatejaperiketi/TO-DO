@@ -6,112 +6,224 @@ const addBtn = document.getElementById("addBtn");
 
 let editId = null;
 
+// Load tasks on page load
 loadTasks();
 
 addBtn.addEventListener("click", addTask);
 
+// =========================
+// Load Tasks
+// =========================
 async function loadTasks() {
-  const response = await fetch(`${API}/tasks`);
-  const tasks = await response.json();
 
-  taskList.innerHTML = "";
+    taskList.innerHTML = "<li>Loading tasks...</li>";
 
-  tasks.forEach((task) => {
-    taskList.innerHTML += `
+    try {
 
-        <li>
+        const response = await fetch(`${API}/tasks`);
 
-            <span>${task.task}</span>
+        if (!response.ok) {
+            throw new Error("Failed to fetch tasks");
+        }
 
-            <div>
+        const tasks = await response.json();
 
-                <button
-                    class="edit"
-                    onclick="editTask(${task.id}, '${task.task}')">
+        taskList.innerHTML = "";
 
-                    Edit
+        if (tasks.length === 0) {
+            taskList.innerHTML = "<li>No tasks found.</li>";
+            return;
+        }
 
-                </button>
+        tasks.forEach((task) => {
 
-              
-                <button
-    class="delete"
-    onclick="deleteTask(${task.id}, '${task.task}')">
+            taskList.innerHTML += `
+                <li>
 
-    Delete
+                    <span>${task.task}</span>
 
-</button>
+                    <div>
 
-            </div>
+                        <button
+                            class="edit"
+                            onclick="editTask(${task.id}, '${task.task}')">
 
-        </li>
+                            Edit
 
+                        </button>
+
+                        <button
+                            class="delete"
+                            onclick="deleteTask(${task.id}, '${task.task}')">
+
+                            Delete
+
+                        </button>
+
+                    </div>
+
+                </li>
+            `;
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        taskList.innerHTML = `
+            <li style="color:red;">
+                Unable to load tasks.<br>
+                Render server may be waking up.<br>
+                Please wait 30-50 seconds and refresh.
+            </li>
         `;
-  });
+
+    }
+
 }
 
+// =========================
+// Edit Task
+// =========================
 function editTask(id, text) {
-  taskInput.value = text;
-  editId = id;
-  addBtn.innerText = "Update";
+
+    taskInput.value = text;
+
+    editId = id;
+
+    addBtn.innerText = "Update";
+
 }
 
+// =========================
+// Add / Update Task
+// =========================
 async function addTask() {
-  const text = taskInput.value.trim();
 
-  if (text === "") {
-    alert("Enter Task");
-    return;
-  }
+    const text = taskInput.value.trim();
 
-  if (editId === null) {
-    await fetch(`${API}/tasks`, {
-      method: "POST",
+    if (text === "") {
 
-      headers: {
-        "Content-Type": "application/json",
-      },
+        alert("Please enter a task.");
 
-      body: JSON.stringify({
-        task: text,
-        completed: false,
-      }),
-    });
-  } else {
-    await fetch(`${API}/tasks/${editId}`, {
-      method: "PUT",
+        return;
 
-      headers: {
-        "Content-Type": "application/json",
-      },
+    }
 
-      body: JSON.stringify({
-        task: text,
-        completed: false,
-      }),
-    });
+    try {
 
-    editId = null;
-    addBtn.innerText = "Add";
-  }
+        if (editId === null) {
 
-  taskInput.value = "";
-  loadTasks();
+            const response = await fetch(`${API}/tasks`, {
+
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json"
+
+                },
+
+                body: JSON.stringify({
+
+                    task: text,
+
+                    completed: false
+
+                })
+
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to add task");
+            }
+
+            alert("Task added successfully!");
+
+        } else {
+
+            const response = await fetch(`${API}/tasks/${editId}`, {
+
+                method: "PUT",
+
+                headers: {
+
+                    "Content-Type": "application/json"
+
+                },
+
+                body: JSON.stringify({
+
+                    task: text,
+
+                    completed: false
+
+                })
+
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to update task");
+            }
+
+            alert("Task updated successfully!");
+
+            editId = null;
+
+            addBtn.innerText = "Add";
+
+        }
+
+        taskInput.value = "";
+
+        loadTasks();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Something went wrong. Please try again.");
+
+    }
+
 }
 
+// =========================
+// Delete Task
+// =========================
 async function deleteTask(id, taskName) {
-  const confirmDelete = confirm(
-    `Are you sure you want to delete "${taskName}"?`,
-  );
 
-  if (!confirmDelete) {
-    return;
-  }
+    const confirmDelete = confirm(
+        `Are you sure you want to delete "${taskName}"?`
+    );
 
-  await fetch(`${API}/tasks/${id}`, {
-    method: "DELETE",
-  });
+    if (!confirmDelete) {
 
+        return;
 
-  loadTasks();
+    }
+
+    try {
+
+        const response = await fetch(`${API}/tasks/${id}`, {
+
+            method: "DELETE"
+
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to delete task");
+        }
+
+        loadTasks();
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to delete task.");
+
+    }
+
 }
